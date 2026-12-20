@@ -164,45 +164,9 @@ docker compose down -v     # עוצר קונטיינרים ומוחק גם את 
   https://github.com/bardavid-y/eventhub-app.git
   https://github.com/bardavid-y/eventhub-gitops.git
 
-  # הגנה על ענף `main` (GitHub Rulesets)
-
-## מטרה
-הגנה על ענף `main` מבטיחה שכל שינוי קוד או תשתית בריפואים **`eventhub-app`** ו-**`eventhub-gitops`** יעבור דרך ענף עבודה ייעודי (branch) ו-Pull Request לפני המיזוג, וכך נשמרת היסטוריית עבודה נקייה ותהליך CI תקין[cite: 11].
-
-## ריפואים שעליהם מוגדרת ההגנה
-* `eventhub-app` (קוד האפליקציה, בדיקות, Docker, Terraform, Ansible ו-CI)[cite: 13]
-* `eventhub-gitops` (מניפסטים של Kubernetes והגדרת ArgoCD)[cite: 13]
-
-## שלבי ההגדרה ב-GitHub (באמצעות Ruleset)
-הגדרת ההגנה בוצעה באמצעות **Rulesets** (המנגנון העדכני של GitHub במקום Classic branch protection rules) בכל אחד משני הריפואים:
-
-1. היכנס לריפו ב-GitHub ועבור ל-**Settings** -> **Rules** -> **Rulesets**.
-2. לחץ על **New ruleset** -> **New branch ruleset**.
-3. הזן את הפרטים הבאים:
-   * **Ruleset Name:** `protect-main` (שם תצוגה בלבד)
-   * **Enforcement status:** `Active`
-4. תחת **Target branches**:
-   * לחץ על **Add target** -> **Include by pattern** (או **Include default branch**).
-   * הזן את התבנית **`main`** ולחץ **Add inclusion pattern**.
-5. תחת **Rules**, סמן את החוקים הבאים:
-   * **Require a pull request before merging** — מחייב עבודה ב-branch ו-PR לפני מיזוג ל-`main`.
-     * **Required approvals:** `0` *(בעבודה אישית, כדי לאפשר מיזוג של ה-PR לאחר בדיקה; בעבודה בצוות/זוג ניתן לשנות ל-`1`).*
-   * **Block force pushes** — מונע דריסת היסטוריית ה-Git בענף `main`.
-   * **Restrict deletions** — מונע מחיקה של ענף `main`.
-6. לחץ על **Create** לשמירת ההגנה.
-
-## תהליך עבודה שוטף בעקבות ההגנה
-מכאן והלאה, לא מבוצע `git push` ישירות אל `main`. כל שינוי מתבצע כך:
-
-```bash
-# 1. יצירת ענף עבודה חדש מתוך main
-git checkout main
-git pull origin main
-git checkout -b feat/<short-description>
-
+ 
 # 2. ביצוע שינויים, commit ו-push לענף החדש
 git add .
 git commit -m "feat: describe the change"
 git push -u origin feat/<short-description>
 
-# 3. פתיחת Pull Request ב-GitHub ומיזוג (Merge) ל-main לאחר בדיקה
