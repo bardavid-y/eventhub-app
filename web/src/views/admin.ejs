@@ -1,0 +1,159 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <h1>ניהול אירועים</h1>
+  <p>צרו אירועים חדשים וצפו ברשימת המשתתפים שנרשמו לכל אירוע.</p>
+</section>
+
+<% if (feedback) { %>
+  <div class="alert <%= feedback.type === 'success' ? 'alert-success' : 'alert-error' %>" role="alert">
+    <%= feedback.text %>
+  </div>
+<% } %>
+
+<% if (loadError) { %>
+  <div class="alert alert-error" role="alert"><%= loadError %></div>
+<% } %>
+
+<div class="admin-layout">
+  <section class="card">
+    <h2 style="margin-top: 0;">יצירת אירוע חדש</h2>
+    <form method="POST" action="/admin/events">
+      <div class="form-group">
+        <label for="title">כותרת האירוע</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          required
+          placeholder="לדוגמה: מפגש DevOps חודשי"
+          value="<%= formData.title %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="date">תאריך ושעה</label>
+        <input
+          type="datetime-local"
+          id="date"
+          name="date"
+          required
+          value="<%= formData.date %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="location">מיקום</label>
+        <input
+          type="text"
+          id="location"
+          name="location"
+          required
+          placeholder="לדוגמה: תל אביב / זום"
+          value="<%= formData.location %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="description">תיאור (אופציונלי)</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          placeholder="פרטים נוספים על האירוע, לו״ז, קהל יעד..."
+        ><%= formData.description %></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">צור אירוע</button>
+    </form>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2 style="margin-top: 0;">אירועים קיימים (<%= events.length %>)</h2>
+      <% if (events.length === 0) { %>
+        <p style="color: var(--text-muted); margin-bottom: 0;">עדיין לא נוצרו אירועים במערכת.</p>
+      <% } else { %>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>כותרת</th>
+                <th>תאריך</th>
+                <th>מיקום</th>
+                <th>נרשמים</th>
+                <th>פעולות</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% events.forEach((event) => { %>
+                <tr>
+                  <td><strong><%= event.title %></strong></td>
+                  <td><%= formatDateHe(event.date) %></td>
+                  <td><%= event.location %></td>
+                  <td>
+                    <span class="badge"><%= Array.isArray(event.attendees) ? event.attendees.length : 0 %></span>
+                  </td>
+                  <td>
+                    <div class="actions-cell">
+                      <a href="/admin?attendeesFor=<%= event._id %>#attendees" class="btn btn-secondary btn-sm">
+                        משתתפים
+                      </a>
+                      <a href="/events/<%= event._id %>" class="btn btn-primary btn-sm">
+                        לעמוד האירוע
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (attendeesError) { %>
+      <div id="attendees" class="alert alert-error attendees-panel" role="alert">
+        <%= attendeesError %>
+      </div>
+    <% } %>
+
+    <% if (selectedAttendees) { %>
+      <section id="attendees" class="card attendees-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+          <h2 style="margin: 0;">משתתפים רשומים — <%= selectedAttendees.title %> (<%= selectedAttendees.count %>)</h2>
+          <a href="/admin" class="btn btn-secondary btn-sm">סגור</a>
+        </div>
+
+        <% if (!selectedAttendees.attendees || selectedAttendees.attendees.length === 0) { %>
+          <p style="color: var(--text-muted); margin-bottom: 0;">אין עדיין נרשמים לאירוע זה.</p>
+        <% } else { %>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>שם מלא</th>
+                  <th>אימייל</th>
+                  <th>מועד הרשמה</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% selectedAttendees.attendees.forEach((attendee, index) => { %>
+                  <tr>
+                    <td><%= index + 1 %></td>
+                    <td><%= attendee.name %></td>
+                    <td dir="ltr" style="text-align: right;"><%= attendee.email %></td>
+                    <td><%= formatDateHe(attendee.registeredAt) %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

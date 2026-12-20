@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <h1>אירועים קרובים</h1>
+  <p>גלו את האירועים הקרובים והירשמו בקלות בלחיצת כפתור.</p>
+</section>
+
+<% if (errorMessage) { %>
+  <div class="alert alert-error" role="alert"><%= errorMessage %></div>
+<% } %>
+
+<% if (!errorMessage && events.length === 0) { %>
+  <div class="card empty-state">
+    <h2>אין כרגע אירועים קרובים</h2>
+    <p>ניתן ליצור אירוע חדש דרך ממשק הניהול.</p>
+    <a href="/admin" class="btn btn-primary">מעבר לעמוד הניהול</a>
+  </div>
+<% } else if (events.length > 0) { %>
+  <div class="events-grid">
+    <% events.forEach((event) => { %>
+      <article class="card event-card">
+        <div>
+          <h2><%= event.title %></h2>
+          <ul class="event-meta">
+            <li><strong>תאריך:</strong> <%= formatDateHe(event.date) %></li>
+            <li><strong>מיקום:</strong> <%= event.location %></li>
+          </ul>
+          <% if (event.description) { %>
+            <p class="event-description">
+              <%= event.description.length > 140 ? event.description.slice(0, 140) + '...' : event.description %>
+            </p>
+          <% } %>
+        </div>
+        <div class="card-footer">
+          <span class="badge"><%= Array.isArray(event.attendees) ? event.attendees.length : 0 %> נרשמים</span>
+          <a href="/events/<%= event._id %>" class="btn btn-primary btn-sm">פרטים והרשמה</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

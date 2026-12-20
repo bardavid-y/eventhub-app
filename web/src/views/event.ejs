@@ -1,0 +1,59 @@
+<%- include('partials/header') %>
+
+<a href="/" class="back-link">&rarr; חזרה לרשימת האירועים</a>
+
+<% if (feedback) { %>
+  <div class="alert <%= feedback.type === 'success' ? 'alert-success' : 'alert-error' %>" role="alert">
+    <%= feedback.text %>
+  </div>
+<% } %>
+
+<div class="two-col">
+  <section class="card">
+    <span class="badge"><%= Array.isArray(event.attendees) ? event.attendees.length : 0 %> נרשמים עד כה</span>
+    <h1 style="margin: 0.75rem 0 0.75rem;"><%= event.title %></h1>
+    <ul class="event-meta">
+      <li><strong>תאריך ושעה:</strong> <%= formatDateHe(event.date) %></li>
+      <li><strong>מיקום:</strong> <%= event.location %></li>
+    </ul>
+    <% if (event.description) { %>
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0;" />
+      <h2 style="font-size: 1.1rem; margin: 0 0 0.5rem;">אודות האירוע</h2>
+      <p class="event-description"><%= event.description %></p>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">הרשמה לאירוע</h2>
+    <form method="POST" action="/events/<%= event._id %>/register">
+      <div class="form-group">
+        <label for="name">שם מלא</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          required
+          placeholder="ישראל ישראלי"
+          value="<%= formData.name %>"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">אימייל</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          dir="ltr"
+          placeholder="name@example.com"
+          value="<%= formData.email %>"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">שלח הרשמה</button>
+    </form>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
